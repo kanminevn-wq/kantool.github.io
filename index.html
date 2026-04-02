@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hệ Thống Cấp Key - Nguyễn Duy</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #0b0b12;
+            background-image: 
+                linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px; /* Lưới background phong cách Hacker cực nhẹ */
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .cyber-card {
+            background-color: #12121c;
+            width: 100%;
+            max-width: 400px;
+            padding: 35px 25px;
+            border-radius: 8px;
+            border: 1px solid #1e1e2f;
+            border-top: 3px solid #00f0ff;
+            border-bottom: 3px solid #ff007c;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 240, 255, 0.1);
+            text-align: center;
+            position: relative;
+        }
+
+        .cyber-card::before {
+            content: "SYSTEM OP";
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            font-size: 10px;
+            color: #00f0ff;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            color: #fff;
+            font-size: 22px;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+
+        .date-display {
+            color: #888;
+            font-size: 15px;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            background-color: #08080c;
+            border: 1px solid #333;
+            color: #00f0ff;
+            padding: 15px;
+            font-size: 18px;
+            font-family: 'Orbitron', monospace;
+            text-align: center;
+            outline: none;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            border-color: #00f0ff;
+            box-shadow: inset 0 0 15px rgba(0, 240, 255, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.2s ease;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-copy {
+            background: linear-gradient(45deg, #00d2ff 0%, #3a7bd5 100%);
+            color: #000;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+        }
+
+        .btn-music {
+            background-color: transparent;
+            border: 1px solid #ff007c;
+            color: #ff007c;
+        }
+
+        .btn-music:hover {
+            background-color: rgba(255, 0, 124, 0.1);
+            box-shadow: 0 0 15px rgba(255, 0, 124, 0.3);
+        }
+
+        .footer {
+            margin-top: 25px;
+            border-top: 1px dashed #333;
+            padding-top: 15px;
+            font-size: 13px;
+            color: #777;
+        }
+
+        .footer a {
+            color: #00f0ff;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .clock-text {
+            display: block;
+            margin-top: 5px;
+            color: #ff007c;
+            font-family: 'Orbitron', monospace;
+            font-size: 12px;
+        }
+
+        /* Toast Thông Báo Góc Màn Hình */
+        #toast {
+            visibility: hidden;
+            background-color: #00f0ff;
+            color: #000;
+            text-align: center;
+            padding: 12px 20px;
+            position: fixed;
+            z-index: 1000;
+            left: 50%;
+            bottom: 20px;
+            transform: translateX(-50%);
+            font-weight: 700;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 16px;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+            opacity: 0;
+            transition: opacity 0.3s;
+            clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); /* Cắt góc chuẩn Cyberpunk */
+        }
+
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="backgroundMusic" loop>
+        <source src="nhac_chill.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="cyber-card">
+        <h1>ACCESS KEY</h1>
+        <div id="dateDisplay" class="date-display"></div>
+        
+        <div class="input-wrapper">
+            <input type="text" id="keyInput" readonly value="Loading...">
+        </div>
+        
+        <button class="btn-copy" onclick="copyToClipboard()">[ 📋 COPY KEY ]</button>
+        <button class="btn-music" id="musicButton" onclick="toggleMusic()">[ 🎵 BẬT NHẠC CHILL ]</button>
+        
+        <div class="footer">
+            DEV BY <a href="https://www.facebook.com/duynguyen112/" target="_blank">NGUYỄN DUY</a>
+            <span id="clock" class="clock-text"></span>
+        </div>
+    </div>
+
+    <div id="toast">HỆ THỐNG: ĐÃ COPY KEY!</div>
+
+    <script>
+        function updateTime() {
+            var now = new Date();
+            var hours = String(now.getHours()).padStart(2, '0');
+            var minutes = String(now.getMinutes()).padStart(2, '0');
+            var seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            var day = String(now.getDate()).padStart(2, '0');
+            var month = String(now.getMonth() + 1).padStart(2, '0');
+            var year = now.getFullYear();
+
+            document.getElementById("clock").innerHTML = `TIME // ${hours}:${minutes}:${seconds}`;
+            document.getElementById("dateDisplay").innerHTML = `DATE // ${day}.${month}.${year}`;
+            document.title = `Key Ngày ${day}/${month}/${year} - Nguyễn Duy`;
+
+            setTimeout(updateTime, 1000);
+        }
+
+        function getQueryParam() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const key = urlParams.get('ma');
+            const keyInput = document.getElementById('keyInput');
+            
+            if (key) {
+                keyInput.value = key;
+            } else {
+                keyInput.value = 'ERROR: NO KEY';
+            }
+        }
+
+        function copyToClipboard() {
+            const keyInput = document.getElementById('keyInput');
+            keyInput.select();
+            keyInput.setSelectionRange(0, 99999); 
+            
+            try {
+                navigator.clipboard.writeText(keyInput.value).then(() => {
+                    showToast();
+                }).catch(() => {
+                    document.execCommand('copy');
+                    showToast();
+                });
+            } catch (err) {
+                document.execCommand('copy');
+                showToast();
+            }
+        }
+
+        function showToast() {
+            const toast = document.getElementById("toast");
+            toast.className = "show";
+            setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 2000);
+        }
+
+        function toggleMusic() {
+            const music = document.getElementById('backgroundMusic');
+            const musicButton = document.getElementById('musicButton');
+
+            if (music.paused) {
+                music.play();
+                musicButton.innerHTML = '[ ⏸ TẮT NHẠC ]';
+                musicButton.style.color = '#00f0ff';
+                musicButton.style.borderColor = '#00f0ff';
+            } else {
+                music.pause();
+                musicButton.innerHTML = '[ 🎵 BẬT NHẠC CHILL ]';
+                musicButton.style.color = '#ff007c';
+                musicButton.style.borderColor = '#ff007c';
+            }
+        }
+
+        window.onload = function () {
+            updateTime();
+            getQueryParam();
+        };
+    </script>
+</body>
+</html>
